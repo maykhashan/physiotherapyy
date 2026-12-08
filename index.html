@@ -179,7 +179,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <header class="top">
     <div class="brand">
       <h1>KneeTrack</h1>
-      <p>Hemophilia knee rehabilitation · knee band with flex sensor, FSR and HC-06</p>
+      <p>Hemophilia knee rehabilitation · knee band with flex input (A1), FSR and HC-06</p>
     </div>
     <div class="link" id="link"><i></i><span id="linkTxt">Simulator (no device)</span></div>
   </header>
@@ -228,7 +228,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       </div>
       <div class="legend">
         <span><i style="background:var(--figure)"></i>Demo: do the same movement</span>
-        <span><i style="background:var(--accent)"></i>Your knee (from the flex sensor)</span>
+        <span><i style="background:var(--accent)"></i>Your knee (flex input A1)</span>
       </div>
       <p class="note" id="howTxt"></p>
       <div class="simrow" id="simRow">
@@ -245,10 +245,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     <div class="card">
       <div class="head">
-        <div><p class="eyebrow">Knee angle</p><h2>Live from the flex sensor</h2></div>
+        <div><p class="eyebrow">Knee angle</p><h2>Live from the flex input (A1)</h2></div>
       </div>
       <svg id="gauge" viewBox="-10 0 320 196" role="img" aria-label="Knee angle gauge"></svg>
-      <p class="note" style="text-align:center">0° = leg straight · 90° = right angle · 150° = fully bent. Red mark: limit set by the physiotherapist. Dashed mark: target of the demo.</p>
+      <p class="note" style="text-align:center">0° = leg straight · 90° = right angle · 180° = end of the angle potentiometer. Red mark: limit set by the physiotherapist. Dashed mark: target of the demo.</p>
     </div>
 
     <div class="stack">
@@ -276,7 +276,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         <h2>Serial data from the band</h2>
         <p class="note" style="margin-top:4px">Lines received over Bluetooth. Lines starting with → are sent from this page to the band.</p>
         <div class="mon" id="mon" role="log" aria-label="Serial monitor"></div>
-        <label class="chk" for="showFast"><input type="checkbox" id="showFast"> Show the 10-per-second angle lines (A:…,F:…)</label>
+        <label class="chk" for="showFast"><input type="checkbox" id="showFast"> Show the 20-per-second angle lines (A:…,F:…)</label>
       </div>
     </div>
   </section>
@@ -304,7 +304,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         </dl>
         <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <button class="btn ghost" id="csvBtn" type="button">Download session CSV</button>
-          <span class="note" id="calTxt" style="margin:0">Flex sensor calibration: not received yet.</span>
+          <span class="note" id="calTxt" style="margin:0">Flex calibration preset in the band’s program (FLEX_STRAIGHT = 0, FLEX_BENT = 510). For the demonstration the value on A1 comes from a potentiometer instead of the flex sensor (0 V = 0°, 2.5 V = 90°, 5 V = 180°).</span>
         </div>
       </div>
 
@@ -313,9 +313,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
           <h2>Prescribed limits</h2>
           <p class="note" style="margin-top:4px">Each exercise has its own maximum knee angle. Going past it, or pressing harder than the force limit, gives a caution on the band and stops its timer.</p>
           <form class="limit-form" id="limForm">
-            <label for="lim1">Heel slides (°)<input type="number" id="lim1" min="10" max="150" step="1"><span class="st" id="st1"></span></label>
-            <label for="lim2">Seated knee extension (°)<input type="number" id="lim2" min="10" max="150" step="1"><span class="st" id="st2"></span></label>
-            <label for="lim3">Sit-to-stand (°)<input type="number" id="lim3" min="10" max="150" step="1"><span class="st" id="st3"></span></label>
+            <label for="lim1">Heel slides (°)<input type="number" id="lim1" min="10" max="180" step="1"><span class="st" id="st1"></span></label>
+            <label for="lim2">Seated knee extension (°)<input type="number" id="lim2" min="10" max="180" step="1"><span class="st" id="st2"></span></label>
+            <label for="lim3">Sit-to-stand (°)<input type="number" id="lim3" min="10" max="180" step="1"><span class="st" id="st3"></span></label>
             <label for="limF">Force (N)<input type="number" id="limF" min="1" max="255" step="1"><span class="st" id="stF"></span></label>
             <button class="btn" type="submit">Send to band</button>
           </form>
@@ -343,11 +343,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <p>Pair the HC-06 with this computer in the system Bluetooth settings first (the PIN is usually 1234 or 0000). The computer then creates a serial port for it. Press Connect HC-06, pick that port, and keep the baud rate at 9600, the same speed as the PIC program and the HC-06.</p>
     <p>Web Serial works in desktop Chrome and Edge. If the Connect button says it is not available, open the page from a local server (for example <code>python -m http.server</code> and then <code>http://localhost:8000</code>). Without a device the page runs a simulator that sends the same messages as the band.</p>
     <h3>How the band and the page work together</h3>
-    <p>At power-up the band asks for a two-step calibration of the flex sensor: leg straight, then knee at 90°. Pressing START (B5) on the first screen repeats it. B0, B1 and B2 choose the exercise, the potentiometer chooses Easy, Medium or Hard, and START (B5) begins. B3 is the pain button and B4 the doctor switch. The band sends the knee angle and the force 10 times per second and the timers once per second, so the demo above runs in step with the band’s set and rest timers and pauses when the band pauses.</p>
+    <p>The flex sensor calibration is written once in the program (FLEX_STRAIGHT = 0 for the leg straight, FLEX_BENT = 510 for the knee at 90°), so nothing is asked at power-up and the first screen comes directly. For the demonstration the value on A1 comes from a potentiometer instead of the flex sensor: 0 V is 0°, 2.5 V is 90° and 5 V is 180°. Each angle reading adds 32 readings of 8 bits (ADRESH). B0, B1 and B2 choose the exercise, the potentiometer chooses Easy, Medium or Hard, and START (B5) begins. B3 is the pain button and B4 the doctor switch. The band sends the knee angle and the force 20 times per second and the timers once per second, so the demo above runs in step with the band’s set and rest timers and pauses when the band pauses.</p>
     <h3>Angles</h3>
     <p>Angles follow the physiotherapy convention: 0° is a straight leg and the number grows as the knee bends (90° is a right angle, about 150° is a full bend). The inside angle between thigh and shank would be 180° minus this number.</p>
     <h3>Messages</h3>
-    <p>Band to page: <code>A:045,F:012</code> (10 per second), <code>S:,N:,R:,L:,M:,T:,C:</code> (every second), <code>X:</code> (exercise chosen), <code>E:ST</code> start, <code>E:AH</code>/<code>E:FH</code> angle or force too high, <code>E:OK</code>, <code>E:PN</code> pain, <code>E:DR</code> doctor here, <code>E:RS</code> resumed, <code>E:SD</code> set done, <code>E:FN</code> finished, <code>E:CL</code> calibration. Page to band: <code>SET_L1:90</code>, <code>SET_L2:110</code>, <code>SET_L3:110</code>, <code>SET_F:50</code>; the band answers <code>LA1:090</code> … <code>LF:050</code>.</p>
+    <p>Band to page: <code>A:045,F:012</code> (20 per second), <code>S:,N:,R:,L:,M:,T:,C:</code> (every second), <code>X:</code> (exercise chosen), <code>E:ST</code> start, <code>E:AH</code>/<code>E:FH</code> angle or force too high, <code>E:OK</code>, <code>E:PN</code> pain, <code>E:DR</code> doctor here, <code>E:RS</code> resumed, <code>E:SD</code> set done, <code>E:FN</code> finished. Page to band: <code>SET_L1:90</code>, <code>SET_L2:110</code>, <code>SET_L3:110</code>, <code>SET_F:50</code>; the band answers <code>LA1:090</code> … <code>LF:050</code>.</p>
   </div>
 </div>
 
@@ -505,11 +505,6 @@ function onEvent(o){
   var c=o.E;
   if(('A' in o)&&('F' in o))onFast(+o.A,+o.F);
   if(c==='ST'){startFrom(o);addEvent('ST','Session started: '+EX[S.ex].name+', '+LV[S.level],'info');return;}
-  if(c==='CL'){
-    var z=+o.Z,k=+o.K;S.cal={z:z,k:k,span:Math.abs(k-z)};
-    $('#calTxt').textContent='Flex sensor calibration: straight = '+z+', 90° = '+k+' (span '+S.cal.span+' steps for 90°).';
-    readySoon();return;
-  }
   if(!S.sess){ if(c==='FN')readySoon(); return; }
   if(c==='AH'||c==='FH'){
     S.caution=c==='AH'?1:2;S.sess.cautions++;
@@ -599,11 +594,11 @@ function sendLimits(onlyPending){
   setTimeout(function(){renderLimitStatus(true);},1600+sendQ.length*300);
 }
 var readyTimer=null;
-function readySoon(){ // the band shows its first screen about 3 s after E:CL or E:FN; it reads limits only there
+function readySoon(ms){ // the band shows its first screen right after power-up and about 3 s after E:FN; it reads limits only there
   clearTimeout(readyTimer);
   readyTimer=setTimeout(function(){
     if(!S.conf[1]||!S.conf[2]||!S.conf[3]||!S.conf.F)sendLimits(true);
-  },3600/(S.mode==='sim'?S.speed:1));
+  },(ms||3600)/(S.mode==='sim'?S.speed:1));
 }
 
 /* ---------- Web Serial ---------- */
@@ -645,7 +640,7 @@ async function disconnect(){
 if('serial' in navigator){navigator.serial.addEventListener('disconnect',function(ev){if(port&&ev.target===port){port=null;setMode('sim');$('#connMsg').textContent='The band was disconnected.';}});}
 
 function setMode(m){
-  S.mode=m;
+  S.mode=m;clearTimeout(readyTimer);sendQ.length=0;   // nothing left over from the other mode
   $('#link').classList.toggle('live',m==='live');
   $('#linkTxt').textContent=m==='live'?'Band connected':'Simulator (no device)';
   $('#connBtn').textContent=m==='live'?'Disconnect':'Connect HC-06';
@@ -663,7 +658,7 @@ function resetView(){
 var sim={
   st:'off',acc:0,wait:0,ex:1,lv:2,L:{1:90,2:110,3:110,F:50},ticks:0,cflag:false,state:0,prev:255,a:0,f:0,
   set:1,sets:0,time:0,left:0,inRest:false,tot:0,pain:0,painT:0,over:0,spike:0,didOver:false,didSpike:false,
-  boot:function(){this.st='cal';this.wait=0.8;this.acc=0;},
+  boot:function(){this.st='idle';this.wait=0;this.acc=0;readySoon(600);},   // no calibration at power-up : the first screen comes directly
   emit:function(line){onLine(line);},
   receive:function(line){
     if(this.st!=='idle')return;               // like the PIC: limits only on the first screen
@@ -686,30 +681,29 @@ var sim={
   painPress:function(){if(this.st==='run'&&!this.pain){this.pain=1;this.painT=0;this.emit('E:PN,A:'+pad3(this.a)+',F:'+pad3(this.f));}},
   advance:function(dt){
     this.acc+=dt;
-    while(this.acc>=0.1){this.acc-=0.1;this.tick();}
+    while(this.acc>=0.05){this.acc-=0.05;this.tick();}   // 20 ticks of 50 ms = 1 second, like the PIC
   },
   tick:function(){
     var e=EX[this.ex];
-    if(this.st==='cal'){this.wait-=0.1;if(this.wait<=0){this.emit('E:CL,Z:128,K:175');this.st='wait';this.wait=3.2;}return;}
-    if(this.st==='wait'){this.wait-=0.1;if(this.wait<=0)this.st='idle';return;}
+    if(this.st==='wait'){this.wait-=0.05;if(this.wait<=0)this.st='idle';return;}
     if(this.st!=='run')return;
     if(this.pain){ // the PIC waits for the doctor switch and START ; nothing is sent meanwhile
-      this.painT+=0.1;
+      this.painT+=0.05;
       if(this.pain===1&&this.painT>4){this.pain=2;this.painT=0;this.emit('E:DR');}
       else if(this.pain===2&&this.painT>5){this.pain=0;this.cflag=true;this.prev=255;this.emit('E:RS');}
       return;
     }
     // the simulated patient follows the demo with a small delay and some sensor noise
-    var tSet=(this.inRest?0:this.time-this.left)+this.ticks/10;
+    var tSet=(this.inRest?0:this.time-this.left)+this.ticks/20;
     var m=motion(this.ex,this.lv,this.lim,tSet,this.time);
     var want=this.inRest?e.rest:m.angle;
     if(!this.didOver&&!this.inRest&&this.set===1&&m.rep===1&&((e.kind==='flex'&&m.ph===1&&m.segFrac>0.3)||(e.kind==='ext'&&m.ph===2&&m.segFrac>0.85))){this.didOver=true;this.over=1.6;}
-    if(this.over>0){this.over-=0.1;want=this.lim+4;}
-    this.a+= (want-this.a)*0.35+(Math.random()-0.5)*1.6;
-    this.a=clamp(this.a,0,150);
+    if(this.over>0){this.over-=0.05;want=this.lim+4;}
+    this.a+= (want-this.a)*0.2+(Math.random()-0.5)*1.2;
+    this.a=clamp(this.a,0,180);
     var pe=this.inRest?0:m.p,ft=(this.ex===3?12+22*pe:5+10*pe)+(Math.random()-0.5)*2;
     if(!this.didSpike&&!this.inRest&&this.set===2&&m.rep===0&&m.ph===0&&m.segFrac>0.4){this.didSpike=true;this.spike=1.3;}
-    if(this.spike>0){this.spike-=0.1;ft=this.flim+9;}
+    if(this.spike>0){this.spike-=0.05;ft=this.flim+9;}
     this.f=clamp(Math.round(ft),0,255);
     var A=Math.round(this.a);
     // CHECK_SAFETY : pressure first, then angle
@@ -724,7 +718,7 @@ var sim={
     this.state=st;
     this.emit('A:'+pad3(A)+',F:'+pad3(this.f));
     this.ticks++;
-    if(this.ticks<10)return;
+    if(this.ticks<20)return;
     this.ticks=0;
     if(this.cflag){this.cflag=false;this.status();return;}   // the timer does not move in a caution second
     this.left--;this.tot--;this.status();
@@ -824,8 +818,8 @@ function drawDemo(thDemo,thMeas){
   }
 }
 
-/* ---------- gauge 0..150 ---------- */
-var G={},GC=[150,160],GR=118,GMAX=150;
+/* ---------- gauge 0..180 ---------- */
+var G={},GC=[150,160],GR=118,GMAX=180;
 function gp(v,r){var a=Math.PI-(clamp(v,0,GMAX)/GMAX)*Math.PI;return [GC[0]+(r||GR)*Math.cos(a),GC[1]-(r||GR)*Math.sin(a)];}
 function arc(v0,v1){var a=gp(v0),b=gp(v1),large=0;return 'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A'+GR+' '+GR+' 0 '+large+' 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1);}
 function buildGauge(){
@@ -834,7 +828,7 @@ function buildGauge(){
   G.val=el('path',{d:arc(0,0.01),'class':'g-val'},g);
   G.tgt=el('line',{'class':'g-tgt'},g);
   G.lim=el('line',{'class':'g-lim'},g);
-  [0,30,60,90,120,150].forEach(function(v){var p=gp(v,GR+22);var t=el('text',{x:p[0].toFixed(1),y:(p[1]+4).toFixed(1),'class':'g-lab'},g);t.textContent=v+'°';});
+  [0,30,60,90,120,150,180].forEach(function(v){var p=gp(v,GR+22);var t=el('text',{x:p[0].toFixed(1),y:(p[1]+4).toFixed(1),'class':'g-lab'},g);t.textContent=v+'°';});
   G.num=el('text',{x:GC[0],y:GC[1]-8,'class':'g-num'},g);
   G.sub=el('text',{x:GC[0],y:GC[1]+22,'class':'g-lab'},g);
 }
@@ -1015,7 +1009,7 @@ function frame(){
 
   if(S.view==='physio'&&t-chartAt>300){
     chartAt=t;
-    drawChart($('#chartA'),'a',150,S.sess?S.sess.limit:S.limits[S.ex],'°');
+    drawChart($('#chartA'),'a',180,S.sess?S.sess.limit:S.limits[S.ex],'°');
     drawChart($('#chartF'),'f',Math.max(60,Math.ceil((Math.max(flimit,S.sess?S.sess.peakF:0)+10)/20)*20),flimit,' N','f');
     var s2=S.sess;
     $('#qEx').textContent=s2?(s2.src==='Band'?'Live session':'Simulated session')+' · '+fmt(s2.clock):'Patient session';
@@ -1041,7 +1035,7 @@ $('#snd').addEventListener('change',function(){S.sound=this.checked;});
 $('#showFast').addEventListener('change',function(){S.showFast=this.checked;});
 $('#simStart').addEventListener('click',function(){
   if(S.mode!=='sim')return;
-  if(sim.st!=='idle'&&sim.st!=='select'){toast('The simulated band is still starting. Try again in a moment.');$('#connMsg').textContent='The simulated band is calibrating. Start again in a few seconds.';return;}
+  if(sim.st!=='idle'&&sim.st!=='select'){toast('The simulated band is busy. Try again in a moment.');$('#connMsg').textContent='The simulated band is not on its first screen yet. Start again in a few seconds.';return;}
   sim.start(+$('#simLevel').value);
 });
 $('#simPain').addEventListener('click',function(){if(S.mode==='sim')sim.painPress();});
@@ -1049,9 +1043,9 @@ $('#csvBtn').addEventListener('click',csv);
 $('#limForm').addEventListener('submit',function(ev){
   ev.preventDefault();
   var ok=true;
-  [1,2,3].forEach(function(n){var v=Math.round(+$('#lim'+n).value);if(!(v>=10&&v<=150)){ok=false;return;}if(v!==S.limits[n]){S.limits[n]=v;S.conf[n]=false;}});
+  [1,2,3].forEach(function(n){var v=Math.round(+$('#lim'+n).value);if(!(v>=10&&v<=180)){ok=false;return;}if(v!==S.limits[n]){S.limits[n]=v;S.conf[n]=false;}});
   var f=Math.round(+$('#limF').value);if(!(f>=1&&f<=255))ok=false;else if(f!==S.flimit){S.flimit=f;S.conf.F=false;}
-  if(!ok){toast('Angles must be 10 to 150°, force 1 to 255 N.');$('#toast').style.color='var(--crit)';return;}
+  if(!ok){toast('Angles must be 10 to 180°, force 1 to 255 N.');$('#toast').style.color='var(--crit)';return;}
   $('#toast').style.color='';
   store.set('limits',{1:S.limits[1],2:S.limits[2],3:S.limits[3],F:S.flimit});
   [1,2,3,'F'].forEach(function(k){S.conf[k]=false;});
